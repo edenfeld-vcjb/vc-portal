@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Volunteer Center — Member Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --red: #C0281C;
+    --red-dark: #8B1A10;
+    --red-deep: #5C0F08;
+    --red-light: #F5E6E4;
+    --red-mid: #E8C5C1;
+    --white: #FAFAF8;
+    --off-white: #F2EFE9;
+    --gray-100: #EAE7E0;
+    --gray-300: #C4BFBA;
+    --gray-500: #8A8480;
+    --gray-700: #4A4540;
+    --black: #1A1612;
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--off-white); color: var(--black); min-height: 100vh; }
+
+  /* ─── LOGIN SCREEN ─── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--red-deep);
+    background-image: radial-gradient(ellipse at 20% 50%, #8B1A1033 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, #C0281C22 0%, transparent 50%);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px);
+    pointer-events: none;
+  }
+  .login-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+  }
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .login-logo-icon {
+    width: 40px; height: 40px;
+    background: var(--red);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .login-logo-icon svg { width: 22px; height: 22px; fill: white; }
+  .login-logo-text { font-family: var(--font-display); font-size: 15px; color: var(--black); line-height: 1.2; }
+  .login-logo-text span { display: block; font-size: 11px; font-family: var(--font-body); font-weight: 500; color: var(--gray-500); letter-spacing: 0.05em; text-transform: uppercase; }
+  .login-card h1 { font-family: var(--font-display); font-size: 26px; color: var(--black); margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--gray-500); margin-bottom: 1.75rem; }
+  .field-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray-700); margin-bottom: 6px; display: block; }
+  .field-group { margin-bottom: 1rem; }
+  .field-group input, .field-group select {
+    width: 100%; padding: 10px 12px;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius);
+    font-family: var(--font-body); font-size: 14px;
+    color: var(--black); background: var(--white);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field-group input:focus, .field-group select:focus { border-color: var(--red); }
+  .btn-login {
+    width: 100%; padding: 12px;
+    background: var(--red); color: white;
+    border: none; border-radius: var(--radius);
+    font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.02em;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+  .btn-login:hover { background: var(--red-dark); }
+  .btn-login:active { transform: scale(0.99); }
+  .role-pills { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .role-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: var(--radius);
+    border: 1.5px solid var(--gray-100);
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    font-size: 13px; font-weight: 500;
+  }
+  .role-pill:hover { border-color: var(--red-mid); background: var(--red-light); }
+  .role-pill.selected { border-color: var(--red); background: var(--red-light); }
+  .role-pill .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--gray-300); flex-shrink: 0; transition: border-color 0.15s, background 0.15s; }
+  .role-pill.selected .dot { border-color: var(--red); background: var(--red); }
+  .role-badge { margin-left: auto; font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 600; }
+  .badge-sc { background: #E8F4FD; color: #1565C0; }
+  .badge-jb { background: #FFF3E0; color: #E65100; }
+  .badge-ab { background: #E8F5E9; color: #2E7D32; }
+  .login-divider { text-align: center; font-size: 11px; color: var(--gray-300); margin: 1rem 0; }
+
+  /* ─── APP SHELL ─── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  #app.visible { display: flex !important; }
+
+  /* Top nav */
+  .topnav {
+    background: var(--red);
+    color: white;
+    display: flex; align-items: center;
+    padding: 0 1.25rem;
+    height: 56px;
+    gap: 12px;
+    flex-shrink: 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topnav-logo { font-family: var(--font-display); font-size: 16px; font-weight: 700; flex: 1; }
+  .topnav-logo span { font-size: 10px; font-family: var(--font-body); font-weight: 400; opacity: 0.7; display: block; letter-spacing: 0.05em; text-transform: uppercase; }
+  .topnav-role {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.35);
+  }
+  .topnav-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .logout-btn {
+    font-size: 11px; color: rgba(255,255,255,0.7); background: none; border: none;
+    cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+
+  /* Bottom nav */
+  .bottomnav {
+    background: var(--white);
+    border-top: 1px solid var(--gray-100);
+    display: flex;
+    position: sticky; bottom: 0;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 6px 8px;
+    font-size: 10px; font-weight: 500; color: var(--gray-500);
+    cursor: pointer; border: none; background: none;
+    transition: color 0.15s;
+    letter-spacing: 0.03em; text-transform: uppercase;
+    gap: 4px;
+  }
+  .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.active { color: var(--red); }
+  .nav-item.active svg { stroke: var(--red); }
+
+  /* Main content */
+  .main { flex: 1; overflow-y: auto; padding: 1.25rem; max-width: 680px; margin: 0 auto; width: 100%; }
+
+  /* ─── SHARED COMPONENTS ─── */
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+  .section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .section-sub { font-size: 12px; color: var(--gray-500); }
+  .view-all { font-size: 12px; color: var(--red); font-weight: 500; cursor: pointer; }
+
+  .event-card {
+    background: var(--white);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+    margin-bottom: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .event-card:hover { border-color: var(--red-mid); box-shadow: 0 4px 16px rgba(192,40,28,0.08); }
+  .event-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .event-name { font-size: 14px; font-weight: 600; color: var(--black); }
+  .event-org { font-size: 12px; color: var(--gray-500); margin-bottom: 8px; }
+  .event-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .meta-chip {
+    font-size: 11px; color: var(--gray-700); display: flex; align-items: center; gap: 4px;
+  }
+  .meta-chip svg { width: 12px; height: 12px; fill: none; stroke: var(--gray-500); stroke-width: 2; stroke-linecap: round; }
+  .progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .progress-track { flex: 1; height: 5px; background: var(--gray-100); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--gray-500); white-space: nowrap; }
+  .btn-signup {
+    display: block; width: 100%; padding: 9px;
+    background: var(--red); color: white;
+    border: none; border-radius: var(--radius);
+    font-family: var(--font-body); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center;
+    transition: background 0.15s;
+  }
+  .btn-signup:hover { background: var(--red-dark); }
+  .btn-signup:disabled { background: var(--gray-300); cursor: default; }
+  .btn-signup.signed { background: #2E7D32; }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: transparent; color: var(--red);
+    border: 1.5px solid var(--red); border-radius: var(--radius);
+    font-family: var(--font-body); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-outline:hover { background: var(--red-light); }
+
+  .status-pill {
+    font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .pill-open { background: #E8F5E9; color: #2E7D32; }
+  .pill-almost { background: #FFF3E0; color: #E65100; }
+  .pill-full { background: #FDECEA; color: #C62828; }
+  .pill-past { background: var(--gray-100); color: var(--gray-500); }
+  .pill-upcoming { background: #E8F4FD; color: #1565C0; }
+
+  /* Stats bar */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 12px 10px; text-align: center; }
+  .stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--red); line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--gray-500); font-weight: 500; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Hero greeting */
+  .hero { background: var(--red); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; color: white; }
+  .hero-greeting { font-size: 12px; font-weight: 500; opacity: 0.75; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  .hero-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .hero-sub { font-size: 12px; opacity: 0.75; }
+
+  /* Tab bar */
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 1.25rem; background: var(--gray-100); padding: 4px; border-radius: var(--radius); }
+  .tab-btn {
+    flex: 1; padding: 7px; font-size: 12px; font-weight: 600;
+    border: none; border-radius: 7px; cursor: pointer;
+    background: transparent; color: var(--gray-500);
+    transition: background 0.15s, color 0.15s; font-family: var(--font-body);
+  }
+  .tab-btn.active { background: var(--white); color: var(--red); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  /* My events list */
+  .my-event-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .my-event-row:last-child { border-bottom: none; }
+  .my-event-date { 
+    width: 40px; text-align: center; background: var(--red-light);
+    border-radius: 8px; padding: 5px 4px; flex-shrink: 0;
+  }
+  .my-event-date .day { font-size: 18px; font-weight: 700; color: var(--red); line-height: 1; font-family: var(--font-display); }
+  .my-event-date .month { font-size: 9px; text-transform: uppercase; color: var(--red); font-weight: 600; letter-spacing: 0.05em; }
+  .my-event-info { flex: 1; }
+  .my-event-name { font-size: 13px; font-weight: 600; }
+  .my-event-sub { font-size: 11px; color: var(--gray-500); }
+  .hours-badge { font-size: 11px; font-weight: 600; color: var(--red); background: var(--red-light); padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+
+  /* Admin table */
+  .admin-table-wrap { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1rem; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .admin-table th { background: var(--off-white); padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-500); border-bottom: 1px solid var(--gray-100); }
+  .admin-table td { padding: 9px 12px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+  .admin-table tr:last-child td { border-bottom: none; }
+  .admin-table tr:hover td { background: var(--red-light); }
+
+  /* Admin event card (expanded) */
+  .admin-event-card {
+    background: var(--white); border: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden;
+  }
+  .admin-event-header {
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .admin-event-header:hover { background: var(--off-white); }
+  .admin-event-header .info { flex: 1; }
+  .admin-event-header .info h3 { font-size: 14px; font-weight: 600; }
+  .admin-event-header .info p { font-size: 11px; color: var(--gray-500); }
+  .admin-event-body { border-top: 1px solid var(--gray-100); padding: 12px 14px; display: none; }
+  .admin-event-body.open { display: block; }
+  .attendee-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--off-white); border: 1px solid var(--gray-100); border-radius: 99px; padding: 4px 10px 4px 4px; margin: 3px; font-size: 11px; font-weight: 500; }
+  .attendee-chip .av { width: 20px; height: 20px; border-radius: 50%; background: var(--red); color: white; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  /* Add event form */
+  .add-event-form { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .form-field label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-700); margin-bottom: 5px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; padding: 8px 10px; border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius); font-family: var(--font-body); font-size: 13px;
+    color: var(--black); background: var(--white); outline: none; transition: border-color 0.15s;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--red); }
+  .form-field textarea { resize: vertical; min-height: 70px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--black); color: white; padding: 10px 18px;
+    border-radius: var(--radius); font-size: 13px; font-weight: 500;
+    opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Signup modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius-lg);
+    padding: 1.5rem; width: 100%; max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal h2 { font-family: var(--font-display); font-size: 20px; margin-bottom: 4px; }
+  .modal .sub { font-size: 12px; color: var(--gray-500); margin-bottom: 1.25rem; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 1rem; }
+  .btn-cancel {
+    flex: 1; padding: 10px; border: 1.5px solid var(--gray-100); border-radius: var(--radius);
+    background: none; font-family: var(--font-body); font-size: 13px; cursor: pointer; color: var(--gray-700);
+  }
+  .btn-confirm {
+    flex: 2; padding: 10px; border: none; border-radius: var(--radius);
+    background: var(--red); color: white; font-family: var(--font-body);
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s;
+  }
+  .btn-confirm:hover { background: var(--red-dark); }
+
+  .divider { height: 1px; background: var(--gray-100); margin: 1.25rem 0; }
+  .empty { text-align: center; padding: 2rem; color: var(--gray-500); font-size: 13px; }
+
+  /* Announcement card */
+  .announce-card { background: var(--red-light); border: 1px solid var(--red-mid); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 1.25rem; }
+  .announce-card .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--red); margin-bottom: 4px; }
+  .announce-card p { font-size: 13px; color: var(--red-dark); }
+
+  /* Checkin row */
+  .checkin-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); }
+  .checkin-row:last-child { border-bottom: none; }
+  .checkin-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .checkin-sub { font-size: 11px; color: var(--gray-500); }
+  .checkin-toggle { width: 36px; height: 20px; border-radius: 99px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background 0.2s; }
+  .checkin-toggle.on { background: #2E7D32; }
+  .checkin-toggle.off { background: var(--gray-300); }
+  .checkin-toggle::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; top: 3px; transition: left 0.2s; }
+  .checkin-toggle.on::after { left: 19px; }
+  .checkin-toggle.off::after { left: 3px; }
+
+  /* Hide views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  @media (max-width: 400px) {
+    .stats-row { grid-template-columns: repeat(3,1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── LOGIN ─── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.5L19 8.5v7L12 19.5 5 15.5v-7L12 4.5z"/></svg>
+      </div>
+      <div class="login-logo-text">
+        The Volunteer Center
+        <span>Member Portal</span>
+      </div>
+    </div>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage your volunteer activities.</p>
+
+    <div class="field-group">
+      <label class="field-label">Email</label>
+      <input type="email" id="login-email" placeholder="your@email.com" value="student@newtrierhs.org">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" value="password">
+    </div>
+
+    <div class="login-divider">Sign in as</div>
+    <div class="role-pills">
+      <div class="role-pill selected" onclick="selectRole('sc')" id="pill-sc">
+        <div class="dot"></div>
+        Service Club Member <span style="font-size:11px;color:var(--gray-500);font-weight:400">(6th–8th grade)</span>
+        <span class="role-badge badge-sc">Student</span>
+      </div>
+      <div class="role-pill" onclick="selectRole('jb')" id="pill-jb">
+        <div class="dot"></div>
+        Junior Board Member <span style="font-size:11px;color:var(--gray-500);font-weight:400">(High school)</span>
+        <span class="role-badge badge-jb">Leader</span>
+      </div>
+      <div class="role-pill" onclick="selectRole('ab')" id="pill-ab">
+        <div class="dot"></div>
+        Adult Board / Staff
+        <span class="role-badge badge-ab">Admin</span>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ─── APP ─── -->
+<div id="app">
+  <!-- Top nav -->
+  <nav class="topnav">
+    <div class="topnav-logo">
+      The Volunteer Center
+      <span id="nav-role-label">Member Portal</span>
+    </div>
+    <span class="topnav-role" id="nav-role-pill">—</span>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </nav>
+
+  <!-- Main content -->
+  <div class="main" id="main-content"></div>
+
+  <!-- Bottom nav -->
+  <nav class="bottomnav" id="bottom-nav"></nav>
+</div>
+
+<!-- Signup modal -->
+<div class="modal-bg" id="signup-modal">
+  <div class="modal">
+    <h2 id="modal-event-name">Event Name</h2>
+    <p class="sub" id="modal-event-sub">Date · Time · Location</p>
+    <div class="form-row full">
+      <div class="form-field">
+        <label>Your name</label>
+        <input type="text" id="modal-name" placeholder="Full name">
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-field">
+        <label>Email</label>
+        <input type="email" id="modal-email" placeholder="your@email.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Grade</label>
+        <select id="modal-grade">
+          <option>6th</option><option>7th</option><option>8th</option>
+          <option>9th</option><option>10th</option><option>11th</option><option>12th</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>School</label>
+        <input type="text" id="modal-school" placeholder="School name">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmSignup()">Confirm Sign-up</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───
+// Each event has: jbSigned (max 2 JB slots), scSigned (SC kids signed up), org links to NONPROFITS
+const NONPROFITS = [
+  { id:'glencoe-pantry',  name:'Glencoe Food Pantry' },
+  { id:'glenview-senior', name:'Glenview Senior Center' },
+  { id:'border-tails',    name:'Border Tails Rescue' },
+  { id:'onward-house',    name:'Onward House' },
+  { id:'forest-preserve', name:'Forest Preserves of Cook County' },
+  { id:'new-trier-trans', name:'New Trier Transitions' },
+];
+
+// JB members have two nonprofit assignments per year: one per semester
+// currentSem: which semester is active ('sem1' or 'sem2')
+const CURRENT_SEM = 'sem2'; // spring = sem2
+
+const MEMBERS = [
+  { id:1,  name:'Alex Chen',      grade:'7th',  school:'Wilmette Jr High',    role:'sc', hours:9,  events:[3,5], sem1Nonprofit:null,            sem2Nonprofit:null },
+  { id:2,  name:'Jordan Park',    grade:'8th',  school:'Attea Middle School', role:'sc', hours:6,  events:[2],   sem1Nonprofit:null,            sem2Nonprofit:null },
+  { id:3,  name:'Maya Rodriguez', grade:'11th', school:'New Trier HS',        role:'jb', hours:15, events:[1,4,5], sem1Nonprofit:'border-tails',  sem2Nonprofit:'glencoe-pantry' },
+  { id:4,  name:'Sam Torres',     grade:'6th',  school:'Carleton Washburne',  role:'sc', hours:3,  events:[3],   sem1Nonprofit:null,            sem2Nonprofit:null },
+  { id:5,  name:'Riley Johnson',  grade:'10th', school:'New Trier HS',        role:'jb', hours:12, events:[2,5], sem1Nonprofit:'onward-house',  sem2Nonprofit:'glenview-senior' },
+  { id:6,  name:'Casey Williams', grade:'7th',  school:'Wilmette Jr High',    role:'sc', hours:3,  events:[3],   sem1Nonprofit:null,            sem2Nonprofit:null },
+  { id:7,  name:'Drew Kim',       grade:'12th', school:'New Trier HS',        role:'jb', hours:18, events:[1,5], sem1Nonprofit:'glencoe-pantry',sem2Nonprofit:'border-tails' },
+  { id:8,  name:'Avery Brown',    grade:'6th',  school:'Attea Middle School', role:'sc', hours:3,  events:[3],   sem1Nonprofit:null,            sem2Nonprofit:null },
+  { id:9,  name:'Priya Mehta',    grade:'11th', school:'New Trier HS',        role:'jb', hours:10, events:[4],   sem1Nonprofit:'new-trier-trans',sem2Nonprofit:'onward-house' },
+  { id:10, name:'Luca Bianchi',   grade:'12th', school:'New Trier HS',        role:'jb', hours:8,  events:[6],   sem1Nonprofit:'glenview-senior',sem2Nonprofit:'new-trier-trans' },
+];
+
+// Helper: get a JB member's current active nonprofit id
+function getActiveNonprofit(member) {
+  return CURRENT_SEM === 'sem1' ? member.sem1Nonprofit : member.sem2Nonprofit;
+}
+function getOtherNonprofit(member) {
+  return CURRENT_SEM === 'sem1' ? member.sem2Nonprofit : member.sem1Nonprofit;
+}
+
+// scSigned: SC member ids signed up; jbSigned: JB member ids (max 2 per event)
+const EVENTS = [
+  { id:1, name:'Food Pantry Sort',   org:'Glencoe Food Pantry',            orgId:'glencoe-pantry',  date:'Apr 19', month:'Apr', day:'19', time:'9 AM – 12 PM',  location:'Glencoe Community Center',  spots:15, scSigned:[1,2,4,6], jbSigned:[3],    hours:3, category:'Hunger',      recurring:true,  desc:'Help sort and stock donated food items at the Glencoe Food Pantry. No experience needed!' },
+  { id:2, name:'Senior Bingo Night', org:'Glenview Senior Center',         orgId:'glenview-senior', date:'Apr 22', month:'Apr', day:'22', time:'5 – 7 PM',      location:'Glenview Senior Living',    spots:10, scSigned:[2,8],     jbSigned:[5],    hours:2, category:'Seniors',     recurring:true,  desc:'Join us for a fun evening of bingo with senior residents. Bring your energy!' },
+  { id:3, name:'Animal Shelter Helper', org:'Border Tails Rescue',         orgId:'border-tails',    date:'Apr 26', month:'Apr', day:'26', time:'10 AM – 1 PM',  location:'Northbrook Shelter',        spots:8,  scSigned:[1,4,6,8], jbSigned:[7],    hours:3, category:'Animals',     recurring:true,  desc:'Walk dogs, socialize cats, and help with shelter cleaning and organization.' },
+  { id:4, name:'Onward House Dinner', org:'Onward House',                  orgId:'onward-house',    date:'May 3',  month:'May', day:'3',  time:'4 – 7 PM',      location:'Evanston',                  spots:12, scSigned:[4],       jbSigned:[9],    hours:3, category:'Hunger',      recurring:true,  desc:'Help prepare and serve dinner to residents at Onward House homeless shelter.' },
+  { id:5, name:'Park Restoration',   org:'Forest Preserves of Cook County',orgId:'forest-preserve', date:'May 10', month:'May', day:'10', time:'8 AM – 11 AM',  location:'Skokie Lagoons',            spots:20, scSigned:[1,2,6],   jbSigned:[3,7],  hours:3, category:'Environment', recurring:false, desc:'Plant native species and remove invasive plants along the Skokie Lagoons trail.' },
+  { id:6, name:'Mock Interviews',    org:'New Trier Transitions',          orgId:'new-trier-trans', date:'May 17', month:'May', day:'17', time:'2 – 5 PM',      location:'New Trier High School',     spots:15, scSigned:[],        jbSigned:[10],   hours:3, category:'Education',   recurring:true,  desc:'Practice interview skills with high school students preparing for jobs and internships.' },
+];
+
+let currentRole = 'sc';
+let currentUser = null;
+let currentTab = 'home';
+let signupEventId = null;
+let mySignedEvents = [];    // SC/JB: event ids this session
+let myJbSignedEvents = [];  // JB only: tracks jb slot usage this session
+
+// Demo JB user is Maya Rodriguez (id:3). Her current-sem nonprofit resolves dynamically.
+const JB_DEMO_MEMBER_ID = 3;
+function getJbDemoNonprofit() {
+  const m = MEMBERS.find(mb => mb.id === JB_DEMO_MEMBER_ID);
+  return getActiveNonprofit(m);
+}
+
+// ─── LOGIN ───
+function selectRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('selected'));
+  document.getElementById('pill-'+role).classList.add('selected');
+}
+
+function doLogin() {
+  try {
+    const emailEl = document.getElementById('login-email');
+    const email = emailEl ? emailEl.value.trim() : 'member@volunteercenter.org';
+    const name = email ? email.split('@')[0].replace(/[.\-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) : 'Member';
+    currentUser = { name: name || 'Member', email: email || 'member@volunteercenter.org', role: currentRole };
+    const loginScreen = document.getElementById('login-screen');
+    const appEl = document.getElementById('app');
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (appEl) { appEl.style.display = 'flex'; appEl.classList.add('visible'); }
+    setupApp();
+  } catch(err) {
+    alert('Login error: ' + err.message);
+  }
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('visible');
+  mySignedEvents = [];
+  currentTab = 'home';
+}
+
+// ─── APP SETUP ───
+function setupApp() {
+  const roleLabels = { sc:'Service Club', jb:'Junior Board', ab:'Adult Board' };
+  document.getElementById('nav-role-label').textContent = roleLabels[currentRole];
+  document.getElementById('nav-role-pill').textContent = roleLabels[currentRole];
+  setupNav();
+  renderView('home');
+}
+
+function setupNav() {
+  const nav = document.getElementById('bottom-nav');
+  let tabs = [];
+  if (currentRole === 'sc' || currentRole === 'jb') {
+    tabs = [
+      { id:'home', label:'Home', icon:'home' },
+      { id:'events', label:'Events', icon:'calendar' },
+      { id:'myhours', label:'My Hours', icon:'clock' },
+    ];
+  } else {
+    tabs = [
+      { id:'home', label:'Dashboard', icon:'home' },
+      { id:'events', label:'Events', icon:'calendar' },
+      { id:'members', label:'Members', icon:'users' },
+      { id:'addEvent', label:'Add Event', icon:'plus' },
+    ];
+  }
+  nav.innerHTML = tabs.map(t => `
+    <button class="nav-item ${t.id===currentTab?'active':''}" onclick="renderView('${t.id}')" id="navbtn-${t.id}">
+      ${getIcon(t.icon)}
+      ${t.label}
+    </button>
+  `).join('');
+}
+
+function getIcon(name) {
+  const icons = {
+    home: `<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+    calendar: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    users: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+    plus: `<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  };
+  return icons[name] || '';
+}
+
+// ─── RENDER VIEWS ───
+function renderView(tab) {
+  currentTab = tab;
+  setupNav();
+  const main = document.getElementById('main-content');
+  if (currentRole === 'sc' || currentRole === 'jb') {
+    if (tab === 'home') main.innerHTML = renderStudentHome();
+    else if (tab === 'events') main.innerHTML = renderEventsList();
+    else if (tab === 'myhours') main.innerHTML = renderMyHours();
+  } else {
+    if (tab === 'home') main.innerHTML = renderAdminDash();
+    else if (tab === 'events') main.innerHTML = renderAdminEvents();
+    else if (tab === 'members') main.innerHTML = renderMembersView();
+    else if (tab === 'addEvent') main.innerHTML = renderAddEvent();
+  }
+}
+
+// ─── STUDENT HOME ───
+function renderStudentHome() {
+  const isJB = currentRole === 'jb';
+  const roleLabel = isJB ? 'Junior Board' : 'Service Club';
+  const myHours = mySignedEvents.reduce((s,id) => s + (EVENTS.find(e=>e.id===id)?.hours||0), 0) + (isJB?12:6);
+  const upcomingCount = mySignedEvents.length + (isJB?1:0);
+  const eventsTotal = isJB ? 4 : 2;
+
+  const announcement = 'Welcome to Service Club! Our next event is the Food Pantry Sort on April 19th — sign up below!';
+
+  // JB: find active nonprofit and shift event
+  const myNpId = getJbDemoNonprofit();
+  const myNonprofit = NONPROFITS.find(n => n.id === myNpId);
+  const demoMember = MEMBERS.find(m => m.id === JB_DEMO_MEMBER_ID);
+  const otherNpId = getOtherNonprofit(demoMember);
+  const otherNonprofit = NONPROFITS.find(n => n.id === otherNpId);
+  const myShiftEvent = isJB ? EVENTS.find(e => e.orgId === myNpId && e.recurring) : null;
+
+  const semLabel = sem => sem === 'sem1' ? 'Fall semester' : 'Spring semester';
+  const currentSemLabel = semLabel(CURRENT_SEM);
+  const otherSemLabel = semLabel(CURRENT_SEM === 'sem1' ? 'sem2' : 'sem1');
+
+  const jbShiftCard = myShiftEvent ? (() => {
+    const scKids = myShiftEvent.scSigned.map(id=>MEMBERS.find(m=>m.id===id)).filter(Boolean);
+    const jbFull = myShiftEvent.jbSigned.length >= 2;
+    const alreadySigned = myJbSignedEvents.includes(myShiftEvent.id);
+    return `
+      <div style="background:var(--white);border:2px solid var(--red);border-radius:var(--radius-lg);padding:1rem 1.1rem;margin-bottom:1rem;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="background:var(--red);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L3 7v10l9 5 9-5V7L12 2z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--red);">Your shift · ${currentSemLabel}</div>
+            <div style="font-size:14px;font-weight:600;">${myNonprofit.name}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">${myShiftEvent.name} · ${myShiftEvent.date} · ${myShiftEvent.time} · ${myShiftEvent.location}</div>
+        ${scKids.length ? `
+          <div style="margin-bottom:10px;">
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-500);margin-bottom:5px;">Service Club kids signed up</div>
+            ${scKids.map(k=>`<span class="attendee-chip"><span class="av">${k.name[0]}</span>${k.name} <span style="font-size:10px;color:var(--gray-500)">${k.grade}</span></span>`).join('')}
+          </div>` : `<div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">No Service Club sign-ups yet for this event.</div>`}
+        ${alreadySigned
+          ? `<button class="btn-signup signed" disabled>✓ Signed up for this shift</button>`
+          : jbFull
+            ? `<button class="btn-signup" disabled>JB spots filled for this date</button>`
+            : `<button class="btn-signup" onclick="openSignup(${myShiftEvent.id})">Sign Up for This Shift</button>`}
+      </div>
+      ${otherNonprofit ? `
+        <div style="background:var(--gray-100);border-radius:var(--radius);padding:10px 12px;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gray-500)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-500);">${otherSemLabel} (past)</div>
+            <div style="font-size:13px;font-weight:500;color:var(--gray-700);">${otherNonprofit.name}</div>
+          </div>
+        </div>` : ''}`;
+  })() : '';
+
+  return `
+    <div class="hero">
+      <div class="hero-greeting">Good to see you</div>
+      <div class="hero-name">${currentUser.name}</div>
+      <div class="hero-sub">${roleLabel} · ${isJB?'High School':'Middle School'} Division${isJB && myNonprofit ? ' · ' + myNonprofit.name : ''}</div>
+    </div>
+    ${isJB ? jbShiftCard : `<div class="announce-card"><div class="label">📢 Announcement</div><p>${announcement}</p></div>`}
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">${myHours}</div><div class="stat-label">Hours</div></div>
+      <div class="stat-card"><div class="stat-num">${eventsTotal}</div><div class="stat-label">Attended</div></div>
+      <div class="stat-card"><div class="stat-num">${upcomingCount}</div><div class="stat-label">Upcoming</div></div>
+    </div>
+    <div class="section-header">
+      <div class="section-title">${isJB ? 'All Events' : 'Upcoming Events'}</div>
+      <span class="view-all" onclick="renderView('events')">See all →</span>
+    </div>
+    ${EVENTS.slice(0,3).map(e => renderEventCard(e)).join('')}
+  `;
+}
+
+// ─── EVENTS LIST ───
+function renderEventsList() {
+  return `
+    <div class="section-header">
+      <div class="section-title">All Events</div>
+      <div class="section-sub">${EVENTS.length} upcoming</div>
+    </div>
+    ${EVENTS.map(e => renderEventCard(e)).join('')}
+  `;
+}
+
+function getEventSignedCount(e) {
+  // total signed = scSigned + jbSigned + session signups
+  const sessionSC = currentRole==='sc' && mySignedEvents.includes(e.id) ? 1 : 0;
+  const sessionJB = currentRole==='jb' && mySignedEvents.includes(e.id) ? 0 : 0; // jb counted in jbSigned
+  return e.scSigned.length + e.jbSigned.length + sessionSC;
+}
+
+function renderEventCard(e) {
+  const isJB = currentRole === 'jb';
+  const myNpId = isJB ? getJbDemoNonprofit() : null;
+  const isMy = isJB && e.orgId === myNpId && e.recurring;
+
+  // JB: check JB-specific 2-slot cap
+  const jbFull = e.jbSigned.length >= 2;
+  const jbSigned = myJbSignedEvents.includes(e.id);
+
+  // SC: check overall spots
+  const totalSigned = getEventSignedCount(e);
+  const scSigned = currentRole==='sc' && mySignedEvents.includes(e.id);
+  const left = e.spots - totalSigned;
+  const pct = Math.min(100, Math.round(totalSigned / e.spots * 100));
+
+  // Status pill
+  let pill, pillClass;
+  if (isJB) {
+    if (jbSigned)      { pill='Registered'; pillClass='pill-upcoming'; }
+    else if (jbFull)   { pill='JB Full';    pillClass='pill-full'; }
+    else               { pill='1 JB spot';  pillClass='pill-almost'; }
+  } else {
+    if (scSigned)      { pill='Registered'; pillClass='pill-upcoming'; }
+    else if (left===0) { pill='Full';       pillClass='pill-full'; }
+    else if (left<=3)  { pill=`${left} left`; pillClass='pill-almost'; }
+    else               { pill='Open';       pillClass='pill-open'; }
+  }
+
+  // Button
+  let btnHtml;
+  if (isJB) {
+    if (jbSigned)     btnHtml = `<button class="btn-signup signed" disabled>✓ You're signed up</button>`;
+    else if (jbFull)  btnHtml = `<button class="btn-signup" disabled>JB spots filled</button>`;
+    else              btnHtml = `<button class="btn-signup" onclick="openSignup(${e.id})">Sign Up as JB</button>`;
+  } else {
+    if (scSigned)     btnHtml = `<button class="btn-signup signed" disabled>✓ You're signed up</button>`;
+    else if (left===0)btnHtml = `<button class="btn-signup" disabled>Event Full</button>`;
+    else              btnHtml = `<button class="btn-signup" onclick="openSignup(${e.id})">Sign Up</button>`;
+  }
+
+  // JB: "my shift" banner
+  const myShiftBanner = isMy ? `
+    <div style="background:var(--red);color:white;font-size:11px;font-weight:600;padding:5px 10px;border-radius:6px;margin-bottom:8px;display:inline-flex;align-items:center;gap:5px;">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L3 7v10l9 5 9-5V7L12 2z"/></svg>
+      Your primary shift — ${e.org}
+    </div>` : '';
+
+  // JB: show SC kids signed up if it's their nonprofit
+  const scRoster = (isJB && e.orgId === myNpId) ? (() => {
+    const kids = e.scSigned.map(id => MEMBERS.find(m=>m.id===id)).filter(Boolean);
+    if (!kids.length) return '';
+    return `
+      <div style="border-top:1px solid var(--gray-100);margin-top:10px;padding-top:10px;">
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-500);margin-bottom:6px;">Service Club kids signed up</div>
+        ${kids.map(k=>`<span class="attendee-chip"><span class="av">${k.name[0]}</span>${k.name} <span style="color:var(--gray-500);font-size:10px">${k.grade}</span></span>`).join('')}
+      </div>`;
+  })() : '';
+
+  // JB slot indicator dots (only for JB role)
+  const jbSlots = isJB ? `
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+      <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-500);">JB slots</span>
+      <span style="width:12px;height:12px;border-radius:50%;background:${e.jbSigned.length>=1?'var(--red)':'var(--gray-100)'};display:inline-block;border:1.5px solid ${e.jbSigned.length>=1?'var(--red)':'var(--gray-300)'};"></span>
+      <span style="width:12px;height:12px;border-radius:50%;background:${e.jbSigned.length>=2?'var(--red)':'var(--gray-100)'};display:inline-block;border:1.5px solid ${e.jbSigned.length>=2?'var(--red)':'var(--gray-300)'};"></span>
+      <span style="font-size:10px;color:var(--gray-500);">${e.jbSigned.length}/2 filled</span>
+    </div>` : '';
+
+  const cardStyle = isMy ? 'border-color:var(--red);box-shadow:0 0 0 1px var(--red-mid);' : '';
+
+  return `
+    <div class="event-card" style="${cardStyle}">
+      ${myShiftBanner}
+      <div class="event-card-top">
+        <div class="event-name">${e.name}${e.recurring?` <span style="font-size:10px;color:var(--gray-500);font-weight:400">· recurring</span>`:''}</div>
+        <span class="status-pill ${pillClass}">${pill}</span>
+      </div>
+      <div class="event-org">${e.org}</div>
+      <div class="event-meta">
+        <span class="meta-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>${e.date}</span>
+        <span class="meta-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${e.time}</span>
+        <span class="meta-chip"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${e.location}</span>
+        <span class="meta-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${e.hours} hrs</span>
+      </div>
+      ${jbSlots}
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-label">${totalSigned} / ${e.spots} SC spots</span>
+      </div>
+      ${btnHtml}
+      ${scRoster}
+    </div>
+  `;
+}
+
+// ─── MY HOURS ───
+function renderMyHours() {
+  const baseHours = currentRole === 'jb' ? 12 : 6;
+  const myHours = mySignedEvents.reduce((s,id) => s + (EVENTS.find(e=>e.id===id)?.hours||0), 0) + baseHours;
+  const baseEvents = currentRole === 'jb'
+    ? [{name:'Senior Bingo Night',org:'Glenview Senior Center',day:'15',month:'Mar',hours:2},{name:'Food Pantry Sort',org:'Glencoe Food Pantry',day:'8',month:'Mar',hours:3},{name:'Animal Shelter Helper',org:'Border Tails Rescue',day:'22',month:'Feb',hours:3},{name:'Park Cleanup',org:'Cook County Forest',day:'10',month:'Feb',hours:4}]
+    : [{name:'Food Pantry Sort',org:'Glencoe Food Pantry',day:'8',month:'Mar',hours:3},{name:'Animal Shelter Helper',org:'Border Tails Rescue',day:'22',month:'Feb',hours:3}];
+  const myNewEvents = mySignedEvents.map(id => {
+    const e = EVENTS.find(ev=>ev.id===id);
+    return e ? {name:e.name,org:e.org,day:e.day,month:e.month,hours:e.hours} : null;
+  }).filter(Boolean);
+  const allMyEvents = [...myNewEvents, ...baseEvents];
+  const goal = currentRole === 'jb' ? 40 : 25;
+  const pct = Math.min(100, Math.round(myHours/goal*100));
+  return `
+    <div class="section-title" style="margin-bottom:1.25rem">My Volunteer Hours</div>
+    <div class="stats-row" style="margin-bottom:1rem">
+      <div class="stat-card"><div class="stat-num">${myHours}</div><div class="stat-label">Total hrs</div></div>
+      <div class="stat-card"><div class="stat-num">${allMyEvents.length}</div><div class="stat-label">Events</div></div>
+      <div class="stat-card"><div class="stat-num">${goal-myHours>0?goal-myHours:0}</div><div class="stat-label">To goal</div></div>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius-lg);padding:1rem;margin-bottom:1.25rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:12px;font-weight:600">Progress to ${goal}hr goal</span>
+        <span style="font-size:12px;color:var(--red);font-weight:600">${pct}%</span>
+      </div>
+      <div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="section-header"><div class="section-title" style="font-size:16px">Past Events</div></div>
+    <div style="background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius-lg);padding:0.5rem 1rem">
+      ${allMyEvents.map(e=>`
+        <div class="my-event-row">
+          <div class="my-event-date"><div class="day">${e.day}</div><div class="month">${e.month}</div></div>
+          <div class="my-event-info"><div class="my-event-name">${e.name}</div><div class="my-event-sub">${e.org}</div></div>
+          <span class="hours-badge">${e.hours} hrs</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ─── ADMIN DASH ───
+function renderAdminDash() {
+  const scMembers = MEMBERS.filter(m=>m.role==='sc').length;
+  const jbMembers = MEMBERS.filter(m=>m.role==='jb').length;
+  const totalSignups = EVENTS.reduce((s,e)=>s+e.scSigned.length+e.jbSigned.length,0);
+  return `
+    <div class="hero">
+      <div class="hero-greeting">Admin Dashboard</div>
+      <div class="hero-name">${currentUser.name}</div>
+      <div class="hero-sub">Adult Board · Full access</div>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(2,1fr);margin-bottom:1rem">
+      <div class="stat-card"><div class="stat-num">${scMembers}</div><div class="stat-label">Service Club</div></div>
+      <div class="stat-card"><div class="stat-num">${jbMembers}</div><div class="stat-label">Jr. Board</div></div>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(2,1fr);margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-num">${EVENTS.length}</div><div class="stat-label">Active Events</div></div>
+      <div class="stat-card"><div class="stat-num">${totalSignups}</div><div class="stat-label">Total Sign-ups</div></div>
+    </div>
+    <div class="section-header"><div class="section-title">Events Overview</div><span class="view-all" onclick="renderView('events')">Manage →</span></div>
+    ${EVENTS.slice(0,4).map(e=>{
+      const total = e.scSigned.length + e.jbSigned.length;
+      const pct=Math.round(total/e.spots*100);
+      return `
+        <div class="event-card" style="cursor:default">
+          <div class="event-card-top"><div class="event-name">${e.name}</div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span class="status-pill pill-upcoming" style="font-size:9px;">${e.scSigned.length} SC</span>
+              <span class="status-pill ${e.jbSigned.length>=2?'pill-full':'pill-almost'}" style="font-size:9px;">${e.jbSigned.length}/2 JB</span>
+            </div>
+          </div>
+          <div class="event-org">${e.org} · ${e.date} · ${e.time}</div>
+          <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${total}/${e.spots}</span></div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+// ─── ADMIN EVENTS ───
+function renderAdminEvents() {
+  return `
+    <div class="section-header"><div class="section-title">All Events</div><button class="btn-outline" onclick="renderView('addEvent')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add event</button></div>
+    ${EVENTS.map(e=>{
+      const scNames = e.scSigned.map(id=>{const m=MEMBERS.find(mb=>mb.id===id);return m||null;}).filter(Boolean);
+      const jbNames = e.jbSigned.map(id=>{const m=MEMBERS.find(mb=>mb.id===id);return m||null;}).filter(Boolean);
+      const allNames = [...scNames,...jbNames];
+      const total = e.scSigned.length + e.jbSigned.length;
+      return `
+        <div class="admin-event-card">
+          <div class="admin-event-header" onclick="toggleAdminEvent(${e.id})">
+            <div class="info">
+              <h3>${e.name}${e.recurring?' <span style="font-size:10px;font-weight:400;color:var(--gray-500)">· recurring</span>':''}</h3>
+              <p>${e.org} · ${e.date} · ${e.time} · ${total} signed up (${e.scSigned.length} SC, ${e.jbSigned.length}/2 JB)</p>
+            </div>
+            <span class="status-pill ${e.jbSigned.length>=2?'pill-full':'pill-open'}">${e.jbSigned.length}/2 JB</span>
+          </div>
+          <div class="admin-event-body" id="admin-body-${e.id}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+              <div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#1565C0;margin-bottom:6px;">Service Club (${e.scSigned.length})</div>
+                ${scNames.length===0
+                  ? '<div style="font-size:12px;color:var(--gray-500)">None yet</div>'
+                  : scNames.map(m=>`<span class="attendee-chip"><span class="av" style="background:#1565C0">${m.name[0]}</span>${m.name} <span style="font-size:10px;color:var(--gray-500)">${m.grade}</span></span>`).join('')
+                }
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--red);margin-bottom:6px;">Junior Board (${e.jbSigned.length}/2)</div>
+                <div style="display:flex;gap:4px;margin-bottom:6px;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:${e.jbSigned.length>=1?'var(--red)':'var(--gray-100)'};display:inline-block;border:1.5px solid ${e.jbSigned.length>=1?'var(--red)':'var(--gray-300)'};"></span>
+                  <span style="width:10px;height:10px;border-radius:50%;background:${e.jbSigned.length>=2?'var(--red)':'var(--gray-100)'};display:inline-block;border:1.5px solid ${e.jbSigned.length>=2?'var(--red)':'var(--gray-300)'};"></span>
+                </div>
+                ${jbNames.length===0
+                  ? '<div style="font-size:12px;color:var(--gray-500)">None yet</div>'
+                  : jbNames.map(m=>`<span class="attendee-chip"><span class="av">${m.name[0]}</span>${m.name} <span style="font-size:10px;color:var(--gray-500)">${m.grade}</span></span>`).join('')
+                }
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-500);margin-bottom:6px;">Check-in / Attendance</div>
+              ${allNames.length === 0
+                ? '<div style="font-size:12px;color:var(--gray-500)">No members signed up</div>'
+                : allNames.map((m,i)=>`
+                    <div class="checkin-row">
+                      <div>
+                        <div class="checkin-name">${m.name}</div>
+                        <div class="checkin-sub">${m.role==='jb'?'Junior Board':'Service Club'} · ${m.grade}</div>
+                      </div>
+                      <button class="checkin-toggle off" id="toggle-${e.id}-${i}" onclick="toggleCheckin(${e.id},${i})"></button>
+                    </div>
+                  `).join('')
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function toggleAdminEvent(id) {
+  const body = document.getElementById('admin-body-'+id);
+  body.classList.toggle('open');
+}
+
+function toggleCheckin(eid, idx) {
+  const btn = document.getElementById(`toggle-${eid}-${idx}`);
+  btn.classList.toggle('on');
+  btn.classList.toggle('off');
+  showToast(btn.classList.contains('on') ? 'Marked present ✓' : 'Marked absent');
+}
+
+// ─── MEMBERS VIEW ───
+function renderMembersView() {
+  const [tab1, tab2] = ['sc','jb'];
+  return `
+    <div class="section-title" style="margin-bottom:1rem">Members</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="mtab-sc" onclick="switchMemberTab('sc')">Service Club (6–8)</button>
+      <button class="tab-btn" id="mtab-jb" onclick="switchMemberTab('jb')">Junior Board (HS)</button>
+    </div>
+    <div id="member-list-sc">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Grade</th><th>School</th><th>Hours</th><th>Events</th></tr></thead>
+          <tbody>
+            ${MEMBERS.filter(m=>m.role==='sc').map(m=>`
+              <tr><td><b>${m.name}</b></td><td>${m.grade}</td><td>${m.school}</td><td style="color:var(--red);font-weight:600">${m.hours} hrs</td><td>${m.events.length}</td></tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="member-list-jb" style="display:none">
+      <div style="background:var(--red-light);border:1px solid var(--red-mid);border-radius:var(--radius);padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--red-dark);">
+        Currently showing <strong>${CURRENT_SEM === 'sem1' ? 'Fall' : 'Spring'} semester</strong> assignments as active. Each JB member rotates nonprofits mid-year.
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Grade</th><th>Current nonprofit</th><th>Previous nonprofit</th><th>Hours</th></tr></thead>
+          <tbody>
+            ${MEMBERS.filter(m=>m.role==='jb').map(m=>{
+              const curNpId = getActiveNonprofit(m);
+              const prevNpId = getOtherNonprofit(m);
+              const curNp = NONPROFITS.find(n=>n.id===curNpId);
+              const prevNp = NONPROFITS.find(n=>n.id===prevNpId);
+              return `<tr>
+                <td><b>${m.name}</b></td>
+                <td>${m.grade}</td>
+                <td style="color:var(--red);font-size:11px;font-weight:600;">${curNp ? curNp.name : '—'}</td>
+                <td style="color:var(--gray-500);font-size:11px;">${prevNp ? prevNp.name : '—'}</td>
+                <td style="color:var(--red);font-weight:600">${m.hours} hrs</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function switchMemberTab(role) {
+  document.getElementById('member-list-sc').style.display = role==='sc'?'block':'none';
+  document.getElementById('member-list-jb').style.display = role==='jb'?'block':'none';
+  document.getElementById('mtab-sc').classList.toggle('active', role==='sc');
+  document.getElementById('mtab-jb').classList.toggle('active', role==='jb');
+}
+
+// ─── ADD EVENT ───
+function renderAddEvent() {
+  return `
+    <div class="section-title" style="margin-bottom:1rem">Add New Event</div>
+    <div class="add-event-form">
+      <div class="form-row full"><div class="form-field"><label>Event name</label><input type="text" id="ne-name" placeholder="e.g. Food Pantry Sort"></div></div>
+      <div class="form-row full"><div class="form-field"><label>Organization</label><input type="text" id="ne-org" placeholder="Nonprofit partner name"></div></div>
+      <div class="form-row">
+        <div class="form-field"><label>Date</label><input type="date" id="ne-date"></div>
+        <div class="form-field"><label>Time</label><input type="text" id="ne-time" placeholder="9 AM – 12 PM"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Location</label><input type="text" id="ne-location" placeholder="Address or venue"></div>
+        <div class="form-field"><label>Volunteer hours</label><input type="number" id="ne-hours" placeholder="3" min="1" max="12"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Spots available</label><input type="number" id="ne-spots" placeholder="15" min="1"></div>
+        <div class="form-field"><label>Category</label>
+          <select id="ne-cat">
+            <option>Hunger</option><option>Seniors</option><option>Animals</option>
+            <option>Environment</option><option>Education</option><option>Health</option><option>Community</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full"><div class="form-field"><label>Description</label><textarea id="ne-desc" placeholder="Brief description of the event and what volunteers will do…"></textarea></div></div>
+      <div class="form-row full"><div class="form-field"><label>For which group?</label>
+        <select id="ne-group">
+          <option value="both">Both Service Club & Junior Board</option>
+          <option value="sc">Service Club only (6–8th grade)</option>
+          <option value="jb">Junior Board only (High school)</option>
+        </select>
+      </div></div>
+      <button class="btn-signup" onclick="submitNewEvent()" style="margin-top:4px">Publish Event</button>
+    </div>
+  `;
+}
+
+function submitNewEvent() {
+  const name = document.getElementById('ne-name').value;
+  if (!name) { showToast('Please enter an event name'); return; }
+  showToast('Event published! ✓');
+  setTimeout(() => renderView('events'), 1200);
+}
+
+// ─── MODAL ───
+function openSignup(eventId) {
+  const e = EVENTS.find(ev=>ev.id===eventId);
+  signupEventId = eventId;
+  document.getElementById('modal-event-name').textContent = e.name;
+  document.getElementById('modal-event-sub').textContent = `${e.date} · ${e.time} · ${e.location}`;
+  document.getElementById('modal-name').value = currentUser.name;
+  document.getElementById('modal-email').value = currentUser.email;
+  document.getElementById('signup-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('signup-modal').classList.remove('open');
+  signupEventId = null;
+}
+
+function confirmSignup() {
+  if (!signupEventId) return;
+  const e = EVENTS.find(ev=>ev.id===signupEventId);
+  if (currentRole === 'jb') {
+    if (e.jbSigned.length >= 2) { showToast('JB spots are full for this event'); closeModal(); return; }
+    myJbSignedEvents.push(signupEventId);
+    mySignedEvents.push(signupEventId);
+    // simulate adding to jbSigned so counts update
+    e.jbSigned.push(99);
+  } else {
+    mySignedEvents.push(signupEventId);
+  }
+  closeModal();
+  showToast("You're signed up! 🎉");
+  renderView(currentTab);
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
